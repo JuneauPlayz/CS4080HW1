@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -12,10 +13,8 @@
 
 static Obj* allocateObject(size_t size, ObjType type) {
   Obj* object = (Obj*)reallocate(NULL, 0, size);
-  object->type = type;
-  object->isMarked = false;
-
-  object->next = vm.objects;
+  assert(((uintptr_t)object & ~OBJ_NEXT_MASK) == 0);
+  object->header = (uint64_t)(uintptr_t)vm.objects | (uint64_t)type;
   vm.objects = object;
 
 #ifdef DEBUG_LOG_GC

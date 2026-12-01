@@ -1,0 +1,1 @@
+fun make(n) { fun get() { return n; } return get; } var total = 0; var start = clock(); for (var i = 0; i < 300000; i = i + 1) { var s = "a" + "b"; var g = make(i); total = total + g(); } print total; print clock() - start;

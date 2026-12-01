@@ -35,7 +35,7 @@ void* reallocate(void* pointer, size_t oldSize, size_t newSize) {
 
 void markObject(Obj* object) {
   if (object == NULL) return;
-  if (object->isMarked) return;
+  if (objIsMarked(object)) return;
 
 #ifdef DEBUG_LOG_GC
   printf("%p mark ", (void*)object);
@@ -43,7 +43,7 @@ void markObject(Obj* object) {
   printf("\n");
 #endif
 
-  object->isMarked = true;
+  setObjMarked(object, true);
 
   if (vm.grayCapacity < vm.grayCount + 1) {
     vm.grayCapacity = GROW_CAPACITY(vm.grayCapacity);
@@ -73,7 +73,7 @@ static void blackenObject(Obj* object) {
   printf("\n");
 #endif
 
-  switch (object->type) {
+  switch (objType(object)) {
     case OBJ_CLOSURE: {
       ObjClosure* closure = (ObjClosure*)object;
       markObject((Obj*)closure->function);
@@ -99,10 +99,10 @@ static void blackenObject(Obj* object) {
 
 static void freeObject(Obj* object) {
 #ifdef DEBUG_LOG_GC
-  printf("%p free type %d\n", (void*)object, object->type);
+  printf("%p free type %d\n", (void*)object, objType(object));
 #endif
 
-  switch (object->type) {
+  switch (objType(object)) {
     case OBJ_CLOSURE: {
       ObjClosure* closure = (ObjClosure*)object;
       FREE_ARRAY(ObjUpvalue*, closure->upvalues,
@@ -161,15 +161,15 @@ static void sweep(void) {
   Obj* previous = NULL;
   Obj* object = vm.objects;
   while (object != NULL) {
-    if (object->isMarked) {
-      object->isMarked = false;
+    if (objIsMarked(object)) {
+      setObjMarked(object, false);
       previous = object;
-      object = object->next;
+      object = objNext(object);
     } else {
       Obj* unreached = object;
-      object = object->next;
+      object = objNext(object);
       if (previous != NULL) {
-        previous->next = object;
+        setObjNext(previous, object);
       } else {
         vm.objects = object;
       }
@@ -203,7 +203,7 @@ void collectGarbage(void) {
 void freeObjects(void) {
   Obj* object = vm.objects;
   while (object != NULL) {
-    Obj* next = object->next;
+    Obj* next = objNext(object);
     freeObject(object);
     object = next;
   }
