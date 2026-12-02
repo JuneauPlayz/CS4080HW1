@@ -15,6 +15,7 @@ static Obj* allocateObject(size_t size, ObjType type) {
   Obj* object = (Obj*)reallocate(NULL, 0, size);
   assert(((uintptr_t)object & ~OBJ_NEXT_MASK) == 0);
   object->header = (uint64_t)(uintptr_t)vm.objects | (uint64_t)type;
+  setObjMark(object, !vm.markValue);
   vm.objects = object;
 
 #ifdef DEBUG_LOG_GC

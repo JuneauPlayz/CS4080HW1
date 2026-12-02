@@ -39,7 +39,7 @@ static inline ObjType objType(Obj* object) {
   return (ObjType)(object->header & OBJ_TYPE_MASK);
 }
 
-static inline bool objIsMarked(Obj* object) {
+static inline bool objMark(Obj* object) {
   return (object->header & OBJ_MARK_BIT) != 0;
 }
 
@@ -47,9 +47,9 @@ static inline Obj* objNext(Obj* object) {
   return (Obj*)(uintptr_t)(object->header & OBJ_NEXT_MASK);
 }
 
-static inline void setObjMarked(Obj* object, bool isMarked) {
+static inline void setObjMark(Obj* object, bool mark) {
   object->header = (object->header & ~OBJ_MARK_BIT) |
-      (isMarked ? OBJ_MARK_BIT : 0);
+      (mark ? OBJ_MARK_BIT : 0);
 }
 
 static inline void setObjNext(Obj* object, Obj* next) {

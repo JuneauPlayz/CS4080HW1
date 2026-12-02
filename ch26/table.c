@@ -5,6 +5,7 @@
 #include "object.h"
 #include "table.h"
 #include "value.h"
+#include "vm.h"
 
 #define TABLE_MAX_LOAD 0.75
 
@@ -130,7 +131,7 @@ ObjString* tableFindString(Table* table, const char* chars,
 void tableRemoveWhite(Table* table) {
   for (int i = 0; i < table->capacity; i++) {
     Entry* entry = &table->entries[i];
-    if (entry->key != NULL && !objIsMarked(&entry->key->obj)) {
+    if (entry->key != NULL && objMark(&entry->key->obj) != vm.markValue) {
       tableDelete(table, entry->key);
     }
   }
